@@ -39,7 +39,9 @@ def port():
         s.bind(('127.0.0.1',0))
         return s.getsockname()[1]
 
-NAMES=['🇭🇰 香港 01 NF&Disney*','🇭🇰 香港 02','🇹🇼 台湾 01 NF&动画疯*','🇯🇵 日本 01 NF&Abema&Disney*','🇸🇬 新加坡 01 Netflix','🇺🇸 美国 01 [Netflix]','🇰🇷 韩国 01','🇩🇪 德国 01','🇨🇦 加拿大 01','🇺🇸 美国 家宽 0.5x','🇯🇵 日本 02 - NF','🇭🇰 香港 NetflixInfo 02']
+AI_EXCLUDED=['🇺🇸 美国 家宽 0.5x']+['🇯🇵 日本 福利','🇸🇬 新加坡 低倍率','US 0.25X','JP ×0.8','SG 倍率：.5','USA 0.99倍','🇯🇵 日本 試用','🇺🇸 美国 FREE','SG 低质','JP 50%','US 0.1','SG Trial','日本 低速','日本 0.5 倍','JP 低倍','US 0．6x','SG x 0.2']
+AI_INCLUDED=['JP 1.0x','US 1.5x','🇸🇬 新加坡 01','JP 2x','美国 家宽','US 100%']
+NAMES=['🇭🇰 香港 01 NF&Disney*','🇭🇰 香港 02','🇹🇼 台湾 01 NF&动画疯*','🇯🇵 日本 01 NF&Abema&Disney*','🇸🇬 新加坡 01 Netflix','🇺🇸 美国 01 [Netflix]','🇰🇷 韩国 01','🇩🇪 德国 01','🇨🇦 加拿大 01','🇯🇵 日本 02 - NF','🇭🇰 香港 NetflixInfo 02']+AI_EXCLUDED+AI_INCLUDED
 FIXTURE={'proxies':[{'name':name,'type':'http','server':'127.0.0.1','port':39001+i} for i,name in enumerate(NAMES)]}
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -194,6 +196,10 @@ enabled = false
             assert groups['🎯 全球直连']['proxies']==['DIRECT']
             assert groups['🎥 Netflix']['filter']==manifest['netflix_filter']
             assert groups['🎥 Netflix自动']['filter']==manifest['netflix_filter']
+            ai=groups['🤖 AI稳定出口']
+            assert ai['filter']==manifest['ai_filter'] and ai['proxies']==['REJECT']
+            assert not any(re.search(ai['filter'],n) for n in AI_EXCLUDED)
+            assert all(re.search(ai['filter'],n) for n in AI_INCLUDED)
             assert groups['♻️ 自动选择']['type']=='url-test'
             assert all(g['type']!='fallback' for g in groups.values())
             assert data['proxy-groups'][-1]['name']=='🐟 漏网之鱼'
