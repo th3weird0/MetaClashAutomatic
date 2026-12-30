@@ -143,6 +143,9 @@ def main():
             ai_expected={n for n in source_names if re.search(manifest['ai_filter'],n)}
             assert set(groups['🤖 AI稳定出口']['all'])==ai_expected|{'REJECT'}
             assert not any(n.startswith(('🇭🇰','🇹🇼','🇰🇷','🇩🇪','🇨🇦')) for n in ai_expected)
+            apple=set(groups['🍎 苹果服务']['all'])
+            assert source_names<=apple
+            assert {g['name'] for g in data['proxy-groups'] if g['type']=='url-test'}<=apple
             report['filter_counts']=coverage|{'🌐 其他地区':len(set(groups['🌐 其他地区']['all'])),'Netflix':len(expected)}
             print(json.dumps({'phase':'filters-passed','counts':report['filter_counts']},ensure_ascii=False),flush=True)
             cases=[
@@ -154,6 +157,8 @@ def main():
               ('x.com','🌐 社交媒体'),('facebook.com','🌐 社交媒体'),('instagram.com','🌐 社交媒体'),('tiktok.com','🌐 社交媒体'),
               ('youtube.com','📹 国外媒体'),('telegram.org','📹 国外媒体'),('discord.com','📹 国外媒体'),('tv.apple.com','📹 国外媒体'),('disneyplus.com','📹 国外媒体'),('primevideo.com','📹 国外媒体'),('netflix.com','🎥 Netflix'),
               ('open.spotify.com','🎧 国外音乐服务'),('music.apple.com','🎧 国外音乐服务'),('api.soundcloud.com','🎧 国外音乐服务'),
+              ('account.apple.com','🍎 苹果服务'),('appleid.cdn-apple.com','🍎 苹果服务'),('albert.apple.com','🍎 苹果服务'),('smp-device-content.apple.com','🍎 苹果服务'),
+              ('www.icloud.com.cn','🍎 苹果服务'),('www.apple.com.cn','🍎 苹果服务'),('appleintelligencefeedback.care.apple.com','🤖Ai服务'),('mesu.apple.com','📦 国内下载更新CDN'),
               ('play.google.com','🇬 谷歌服务'),('mtalk.google.com','🇬 谷歌服务'),('android.googleapis.com','🇬 谷歌服务'),('apps.microsoft.com','Ⓜ️ 微软服务'),
               ('github.com','🚀 GitHub及开发者服务'),('registry-1.docker.io','🚀 GitHub及开发者服务'),('repo.maven.apache.org','🚀 GitHub及开发者服务'),
               ('paypal.com','🪙 支付服务及加密币'),('stripe.com','🪙 支付服务及加密币'),('wise.com','🪙 支付服务及加密币'),('www.amazon.com','🪙 支付服务及加密币'),('binance.com','🪙 支付服务及加密币'),

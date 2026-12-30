@@ -191,7 +191,7 @@ enabled = false
                 elif rule.endswith(',no-resolve'):expected=rule[:-11]+','+row['group']+',no-resolve'
                 else:expected=rule+','+row['group']
                 assert expected in data['rules'],('Native rule omitted',expected)
-            assert len(data['proxy-groups'])==30,len(data['proxy-groups'])
+            assert len(data['proxy-groups'])==31,len(data['proxy-groups'])
             groups={g['name']:g for g in data['proxy-groups']}
             assert groups['🎯 全球直连']['proxies']==['DIRECT']
             assert groups['🎥 Netflix']['filter']==manifest['netflix_filter']
@@ -201,6 +201,17 @@ enabled = false
             assert not any(re.search(ai['filter'],n) for n in AI_EXCLUDED)
             assert all(re.search(ai['filter'],n) for n in AI_INCLUDED)
             assert groups['♻️ 自动选择']['type']=='url-test'
+            apple=groups['🍎 苹果服务']
+            order=list(groups)
+            pos=order.index('🍎 苹果服务')
+            assert order[pos-1:pos+2]==['🚀 测速工具','🍎 苹果服务','🇬 谷歌服务']
+            assert apple['type']=='select' and apple['proxies'][0]=='🚀 手动选择'
+            assert {n for n,g in groups.items() if g['type']=='url-test'}<=set(apple['proxies'])
+            assert set(groups['🇬 谷歌服务']['proxies'])<=set(apple['proxies'])
+            assert apple['use']==groups['♻️ 自动选择']['use'] and apple['filter']=='.*'
+            apple_rules=[i for i,r in enumerate(data['rules']) if r.endswith(',🍎 苹果服务')]
+            assert apple_rules and max(i for i,r in enumerate(data['rules']) if r.endswith(',🤖Ai服务'))<min(apple_rules)
+            assert 'DOMAIN,appleintelligencefeedback.care.apple.com,🤖Ai服务' in data['rules']
             assert all(g['type']!='fallback' for g in groups.values())
             assert data['proxy-groups'][-1]['name']=='🐟 漏网之鱼'
             assert [g['name'] for g in data['proxy-groups'][:5]]==['🚀 手动选择','🇨🇳 本地|国内直连','📦 国内下载更新CDN','🎮📦 游戏下载CDN','💾 OneDrive']
